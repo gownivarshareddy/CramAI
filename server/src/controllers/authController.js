@@ -71,7 +71,6 @@ const login = async (req, res) => {
 
     const { email, password } = req.body;
 
-    // Check user
     const user = await User.findOne({ email });
 
     if (!user) {
@@ -81,7 +80,6 @@ const login = async (req, res) => {
       });
     }
 
-    // Compare password
     const isMatch = await user.comparePassword(password);
 
     if (!isMatch) {
@@ -115,7 +113,20 @@ const login = async (req, res) => {
   }
 };
 
+// ================= PROFILE =================
+const getProfile = async (req, res) => {
+  res.status(200).json({
+    success: true,
+    user: {
+      id: req.user._id,
+      name: req.user.name,
+      email: req.user.email,
+    },
+  });
+};
+
 module.exports = {
   register,
   login,
+  getProfile,
 };

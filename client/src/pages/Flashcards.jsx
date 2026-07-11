@@ -1,21 +1,56 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useStudy } from "../context/StudyContext";
+import { generateFlashcards } from "../services/studyService";
 import Flashcard from "../components/flashcards/Flashcard";
 import Button from "../components/ui/Button";
 
 function Flashcards() {
-  const { studyData } = useStudy();
+  const { studyData, setStudyData } = useStudy();
   const navigate = useNavigate();
 
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [loading, setLoading] = useState(true);
 
-  // Prevent direct access if no study guide has been generated
-  if (
-    !studyData.topic ||
-    !studyData.flashcards ||
-    studyData.flashcards.length === 0
-  ) {
+  useEffect(() => {
+    const loadFlashcards = async () => {
+      if (!studyData.topic) return;
+
+      try {
+        const data = await generateFlashcards(studyData.topic);
+
+        setStudyData((prev) => ({
+          ...prev,
+          flashcards: data.flashcards,
+        }));
+      } catch (error) {
+        console.error(error);
+        alert("Failed to load flashcards");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (!studyData.flashcards.length) {
+      loadFlashcards();
+    } else {
+      setLoading(false);
+    }
+  }, []);
+
+  if (!studyData.topic) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center text-white text-2xl">
+        Generating Flashcards...
+      </div>
+    );
+  }
+
+  if (!studyData.flashcards.length) {
     return <Navigate to="/dashboard" replace />;
   }
 

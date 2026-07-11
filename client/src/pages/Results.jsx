@@ -1,10 +1,13 @@
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useStudy } from "../context/StudyContext";
 import Button from "../components/ui/Button";
 
 function Results() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { studyData } = useStudy();
 
-  const result = JSON.parse(sessionStorage.getItem("quizResult"));
+  const result = location.state;
 
   if (!result) {
     navigate("/dashboard");
@@ -12,7 +15,7 @@ function Results() {
   }
 
   const percentage = Math.round(
-    (result.score / result.totalQuestions) * 100
+    (result.score / result.total) * 100
   );
 
   return (
@@ -24,13 +27,13 @@ function Results() {
         </h1>
 
         <p className="text-gray-400 mt-4">
-          Topic: {result.topic}
+          Topic: {studyData.topic}
         </p>
 
         <div className="mt-8 space-y-3">
 
           <h2 className="text-3xl font-bold">
-            {result.score} / {result.totalQuestions}
+            {result.score} / {result.total}
           </h2>
 
           <p className="text-xl">
@@ -42,22 +45,18 @@ function Results() {
           </p>
 
           <p className="text-red-400">
-            Incorrect Answers: {result.totalQuestions - result.score}
+            Incorrect Answers: {result.total - result.score}
           </p>
 
         </div>
 
-        <div className="flex gap-4 mt-10">
+        <div className="flex gap-4 mt-10 justify-center">
 
-          <Button
-            onClick={() => navigate("/dashboard")}
-          >
+          <Button onClick={() => navigate("/dashboard")}>
             Dashboard
           </Button>
 
-          <Button
-            onClick={() => navigate("/study")}
-          >
+          <Button onClick={() => navigate("/study")}>
             Study Again
           </Button>
 

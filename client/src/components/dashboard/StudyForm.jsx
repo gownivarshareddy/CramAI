@@ -2,7 +2,7 @@ import Input from "../ui/Input";
 import Button from "../ui/Button";
 import { useStudy } from "../../context/StudyContext";
 import { useNavigate } from "react-router-dom";
-import { generateStudyGuide } from "../../services/studyService";
+import { generateSummary } from "../../services/studyService";
 
 function StudyForm() {
   const {
@@ -29,17 +29,23 @@ function StudyForm() {
     try {
       setLoading(true);
 
-      const result = await generateStudyGuide(studyData);
+      const result = await generateSummary(topic);
 
       setStudyData({
         ...studyData,
-        ...result,
+        summary: result.summary
+          ? result.summary
+              .split("\n")
+              .filter((line) => line.trim() !== "")
+          : [],
+        keyConcepts: [],
       });
 
       navigate("/study");
+
     } catch (error) {
       console.error(error);
-      alert("Failed to generate study guide.");
+      alert(error.response?.data?.message || "Failed to generate summary.");
     } finally {
       setLoading(false);
     }
@@ -64,9 +70,7 @@ function StudyForm() {
       />
 
       <div className="mt-6">
-        <label className="text-gray-300">
-          Difficulty
-        </label>
+        <label className="text-gray-300">Difficulty</label>
 
         <select
           value={difficulty}

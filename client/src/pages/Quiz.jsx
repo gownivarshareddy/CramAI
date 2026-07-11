@@ -1,94 +1,125 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useStudy } from "../context/StudyContext";
+import {
+  generateQuiz,
+  saveStudySession,
+} from "../services/studyService";
 import QuizCard from "../components/quiz/QuizCard";
 import Button from "../components/ui/Button";
 
 function Quiz() {
-  const { studyData } = useStudy();
+  const { studyData, setStudyData } = useStudy();
   const navigate = useNavigate();
 
-  // Prevent direct access if quiz is not generated
-  if (!studyData.quiz || studyData.quiz.length === 0) {
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [score, setScore] = useState(0);
+
+  useEffect(() => {
+    const loadQuiz = async () => {
+      try {
+        const data = await generateQuiz(studyData.topic);
+
+        setStudyData((prev) => ({
+          ...prev,
+          quiz: data.quiz,
+        }));
+      } catch (error) {
+        console.error(error);
+        alert("Failed to load quiz");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (!studyData.topic) return;
+
+    if (studyData.quiz.length === 0) {
+      loadQuiz();
+    } else {
+      setLoading(false);
+    }
+  }, []);
+
+  if (!studyData.topic) {
     return <Navigate to="/dashboard" replace />;
   }
 
-  const quizData = studyData.quiz;
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center text-white text-2xl">
+        Loading Quiz...
+      </div>
+    );
+  }
 
-  const [currentQuestion, setCurrentQuestion] = useState(0);
-  const [answers, setAnswers] = useState([]);
-  const [showExplanation, setShowExplanation] = useState(false);
-  
+  const question = studyData.quiz[currentQuestion];
 
-  const handleSelect = (index) => {
-    const updated = [...answers];
-    updated[currentQuestion] = index;
-    setAnswers(updated);
+  const handleAnswer = async (selected) => {
+    let finalScore = score;
 
+    if (selected === question.correctAnswer) {
+      finalScore = score + 1;
+      setScore(finalScore);
+    }
 
-    setShowExplanation(true);
-  };
+    if (currentQuestion === studyData.quiz.length - 1) {
+      const percentage = Math.round(
+        (finalScore / studyData.quiz.length) * 100
+      );
 
-  const nextQuestion = () => {
-    setShowExplanation(false);
+      try {
+        // Save study session to MongoDB
+        await saveStudySession({
+          topic: studyData.topic,
+          difficulty: studyData.difficulty,
+          score: finalScore,
+          totalQuestions: studyData.quiz.length,
+          percentage,
+        });
 
-    if (currentQuestion < quizData.length - 1) {
-      setCurrentQuestion((prev) => prev + 1);
+        // Navigate to Results page
+        navigate("/results", {
+          state: {
+            score: finalScore,
+            total: studyData.quiz.length,
+          },
+        });
+      } catch (error) {
+        console.error(error);
+        alert("Failed to save study session.");
+      }
     } else {
-     const finalScore = answers.reduce((total, answer, index) => {
-  return total + (answer === quizData[index].correctAnswer ? 1 : 0);
-}, 0);
-
-sessionStorage.setItem(
-  "quizResult",
-  JSON.stringify({
-    topic: studyData.topic,
-    score: finalScore,
-    totalQuestions: quizData.length,
-  })
-);
-
-navigate("/results");
+      setCurrentQuestion((prev) => prev + 1);
     }
   };
 
   return (
     <div className="min-h-screen bg-slate-950 text-white p-8">
+
       <h1 className="text-4xl font-bold mb-2">
         {studyData.topic} Quiz
       </h1>
 
       <p className="text-gray-400 mb-8">
-        Question {currentQuestion + 1} of {quizData.length}
+        Question {currentQuestion + 1} of {studyData.quiz.length}
       </p>
 
       <QuizCard
-        question={quizData[currentQuestion].question}
-        options={quizData[currentQuestion].options}
-        selectedAnswer={answers[currentQuestion]}
-        onSelect={handleSelect}
+        question={question}
+        onAnswer={handleAnswer}
       />
 
-      {showExplanation && (
-        <div className="mt-6 bg-slate-900 p-5 rounded-xl border border-slate-700">
-          <h3 className="text-lg font-semibold text-cyan-400 mb-2">
-            Explanation
-          </h3>
-
-          <p>{quizData[currentQuestion].explanation}</p>
-        </div>
-      )}
-
-      <div className="mt-8 flex justify-end">
+      <div className="mt-8">
         <Button
-          onClick={nextQuestion}
-          disabled={!showExplanation}
+          type="button"
+          onClick={() => navigate("/dashboard")}
         >
-          {currentQuestion === quizData.length - 1
-            ? "Finish Quiz"
-            : "Next Question"}
+          Cancel Quiz
         </Button>
       </div>
+
     </div>
   );
 }

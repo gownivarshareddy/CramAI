@@ -1,3 +1,4 @@
+import { registerUser } from "../services/authService";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Input from "../components/ui/Input";
@@ -42,13 +43,28 @@ const [showPassword, setShowPassword] = useState(false);
 
   return Object.keys(newErrors).length === 0;
 };
- const handleSubmit = (e) => {
-    e.preventDefault();
+ const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    if (validateForm()) {
-      alert("Form is valid ✅");
-    }
-  };
+  if (!validateForm()) return;
+
+  try {
+    const data = await registerUser({
+      name: form.name,
+      email: form.email,
+      password: form.password,
+    });
+
+    localStorage.setItem("token", data.token);
+
+    alert("Registration Successful!");
+
+    console.log(data);
+
+  } catch (error) {
+    alert(error.response?.data?.message || "Registration Failed");
+  }
+};
 
   return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center px-4">

@@ -1,46 +1,49 @@
-export const generateStudyGuide = async (studyData) => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        topic: studyData.topic,
+import API from "../api/axios";
 
-        summary: [
-          `Introduction to ${studyData.topic}`,
-          `${studyData.topic} fundamentals`,
-          `Important concepts of ${studyData.topic}`,
-          `Real-world applications of ${studyData.topic}`,
-        ],
-
-        keyConcepts: [
-          "Concept 1",
-          "Concept 2",
-          "Concept 3",
-          "Concept 4",
-        ],
-
-        flashcards: Array.from(
-          { length: studyData.questions },
-          (_, index) => ({
-            question: `Question ${index + 1} about ${studyData.topic}?`,
-            answer: `Answer ${index + 1} about ${studyData.topic}.`,
-          })
-        ),
-
-        quiz: Array.from(
-          { length: studyData.questions },
-          (_, index) => ({
-            question: `Quiz Question ${index + 1} about ${studyData.topic}?`,
-            options: [
-              "Option A",
-              "Option B",
-              "Option C",
-              "Option D",
-            ],
-            correctAnswer: 0,
-            explanation: `Explanation for question ${index + 1}.`,
-          })
-        ),
-      });
-    }, 2000);
+// Generate AI Summary
+export const generateSummary = async (topic) => {
+  const response = await API.post("/ai/summary", {
+    topic,
   });
+
+  return response.data;
+};
+
+// Generate AI Flashcards
+export const generateFlashcards = async (topic) => {
+  const response = await API.post("/ai/flashcards", {
+    topic,
+  });
+
+  return response.data;
+};
+
+// Generate AI Quiz
+export const generateQuiz = async (topic) => {
+  const response = await API.post("/ai/quiz", {
+    topic,
+  });
+
+  return response.data;
+};
+
+// Save Study Session
+export const saveStudySession = async (data) => {
+  const response = await API.post("/study", data);
+
+  return response.data;
+};
+
+// Get Study History
+export const getStudyHistory = async () => {
+  const response = await API.get("/study/history");
+
+  return response.data;
+};
+
+// ⭐ Get Dashboard Statistics
+export const getDashboardStats = async () => {
+  const response = await API.get("/study/dashboard");
+
+  return response.data;
 };

@@ -49,6 +49,6 @@ Configure the required environment variables in `server/.env`.
 ### Author
 
 **Gowni Varshitha**
-B.Tech Computer Science & Engineering
+
 
 **GitHub:** https://github.com/gownivarshareddy

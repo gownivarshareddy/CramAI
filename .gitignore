@@ -23,3 +23,9 @@ Thumbs.db
 
 # Coverage
 coverage/
+# Uploaded files
+uploads/
+
+# Environment files
+.env.*
+!.env.example

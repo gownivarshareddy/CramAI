@@ -1,24 +1,35 @@
-import { FaKeyboard, FaRobot, FaBookOpen, FaGraduationCap } from "react-icons/fa";
+
+import {
+  FaKeyboard,
+  FaRobot,
+  FaBookOpen,
+  FaGraduationCap,
+} from "react-icons/fa";
 
 export const howItWorks = [
   {
     icon: FaKeyboard,
-    title: "Enter a Topic",
-    description: "Type a subject or upload your lecture notes."
+    title: "Upload or Enter a Topic",
+    description:
+      "Upload your exam notes as a PDF or enter a topic to get started.",
   },
   {
     icon: FaRobot,
     title: "AI Generates Content",
-    description: "CramAI creates summaries, flashcards, quizzes, and key concepts."
+    description:
+      "CramAI creates summaries, key concepts, flashcards, and quizzes.",
   },
   {
     icon: FaBookOpen,
     title: "Practice Smart",
-    description: "Review flashcards and attempt AI-generated quizzes."
+    description:
+      "Review your study material, practice flashcards, and take AI quizzes.",
   },
   {
     icon: FaGraduationCap,
-    title: "Ace Your Exam",
-    description: "Study efficiently and track your progress before exam day."
-  }
+    title: "Track Your Progress",
+    description:
+      "View your results, study history, analytics, and improve your preparation.",
+  },
 ];
+

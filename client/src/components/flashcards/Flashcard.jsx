@@ -1,41 +1,174 @@
 import { useState } from "react";
-import Button from "../ui/Button";
 
-function Flashcard({ question, answer }) {
-  const [showAnswer, setShowAnswer] = useState(false);
+import {
+  FaEye,
+  FaEyeSlash,
+} from "react-icons/fa";
 
-  return (
-    <div className="bg-slate-900 rounded-2xl p-8 shadow-lg">
 
-      <h2 className="text-xl font-bold text-cyan-400 mb-4">
+function Flashcard({
+  question,
+  answer
+}){
+
+
+  const [showAnswer,setShowAnswer] =
+    useState(false);
+
+
+
+  return(
+
+
+    <div
+      className="
+      bg-slate-900
+      border
+      border-slate-800
+      rounded-3xl
+      p-8
+      "
+    >
+
+
+
+      <h2
+        className="
+        text-xl
+        font-bold
+        text-cyan-400
+        mb-5
+        "
+      >
+
         Question
+
       </h2>
 
-      <p className="text-lg">{question}</p>
 
-      {showAnswer && (
-        <>
-          <hr className="my-6 border-slate-700" />
 
-          <h2 className="text-xl font-bold text-green-400 mb-3">
-            Answer
-          </h2>
 
-          <p>{answer}</p>
-        </>
-      )}
+      <p
+        className="
+        text-white
+        text-lg
+        leading-7
+        "
+      >
 
-      <div className="mt-8">
-        <Button
-          type="button"
-          onClick={() => setShowAnswer(!showAnswer)}
+        {question}
+
+      </p>
+
+
+
+
+
+      <button
+
+        onClick={()=>
+          setShowAnswer(!showAnswer)
+        }
+
+        className="
+        mt-6
+        bg-cyan-500
+        hover:bg-cyan-600
+        text-white
+        px-5
+        py-3
+        rounded-xl
+        flex
+        items-center
+        gap-2
+        "
+
+      >
+
+
+        {
+          showAnswer
+          ?
+          <>
+
+          <FaEyeSlash/>
+
+          Hide Answer
+
+          </>
+
+          :
+
+          <>
+
+          <FaEye/>
+
+          Show Answer
+
+          </>
+        }
+
+
+      </button>
+
+
+
+
+
+
+
+      {
+        showAnswer &&
+
+        <div
+          className="
+          mt-6
+          bg-slate-800
+          rounded-xl
+          p-5
+          "
         >
-          {showAnswer ? "Hide Answer" : "Show Answer"}
-        </Button>
-      </div>
+
+          <h3
+            className="
+            text-green-400
+            font-bold
+            mb-2
+            "
+          >
+
+            Answer
+
+          </h3>
+
+
+          <p
+            className="
+            text-gray-300
+            leading-7
+            "
+          >
+
+            {answer}
+
+          </p>
+
+
+        </div>
+
+
+      }
+
+
+
 
     </div>
+
+
   );
+
+
 }
+
 
 export default Flashcard;

@@ -1,19 +1,30 @@
+
 import { howItWorks } from "../../constants/howItWorks";
 import StepCard from "./StepCard";
 
 function HowItWorks() {
   return (
-    <section className="bg-slate-900 py-24">
-      <div className="max-w-7xl mx-auto px-6">
-        <h2 className="text-4xl font-bold text-center text-white">
-          How <span className="text-cyan-400">CramAI</span> Works
-        </h2>
+    <section className="bg-slate-950">
+      <div className="max-w-7xl mx-auto px-6 py-24">
 
-        <p className="text-center text-gray-400 mt-4 max-w-2xl mx-auto">
-          Prepare for your exams in four simple steps.
-        </p>
+        <div className="text-center max-w-2xl mx-auto">
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mt-16">
+          <p className="text-cyan-400 font-semibold mb-3">
+            SIMPLE WORKFLOW
+          </p>
+
+          <h2 className="text-4xl md:text-5xl font-bold text-white">
+            How CramAI Works
+          </h2>
+
+          <p className="text-slate-400 mt-5">
+            Prepare for your exams in four simple steps.
+          </p>
+
+        </div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mt-14">
+
           {howItWorks.map((item, index) => (
             <StepCard
               key={item.title}
@@ -21,10 +32,13 @@ function HowItWorks() {
               {...item}
             />
           ))}
+
         </div>
+
       </div>
     </section>
   );
 }
 
 export default HowItWorks;
+

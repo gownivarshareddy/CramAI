@@ -1,0 +1,26 @@
+const express = require("express");
+
+const router = express.Router();
+
+const upload = require("../middleware/uploadResume");
+
+const { protect } = require("../middleware/authMiddleware");
+
+const {
+  analyzeResume,
+} = require("../controllers/resumeController");
+
+
+// =====================================
+// Analyze Resume
+// POST /api/resume/analyze
+// =====================================
+
+router.post(
+  "/analyze",
+  protect,
+  upload.single("resume"),
+  analyzeResume
+);
+
+module.exports = router;

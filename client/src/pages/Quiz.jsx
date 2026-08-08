@@ -1,126 +1,444 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { useStudy } from "../context/StudyContext";
+
 import {
-  generateQuiz,
-  saveStudySession,
-} from "../services/studyService";
+  FaQuestionCircle,
+  FaCheckCircle,
+} from "react-icons/fa";
+
+import Layout from "../components/layout/Layout";
+import Loader from "../components/ui/Loader";
 import QuizCard from "../components/quiz/QuizCard";
-import Button from "../components/ui/Button";
+
+import { useStudy } from "../context/StudyContext";
+
+import {
+  saveStudySession,
+  updateQuizResult,
+} from "../services/studyService";
 
 function Quiz() {
-  const { studyData, setStudyData } = useStudy();
   const navigate = useNavigate();
 
+  const {
+    studyData,
+    setStudyData,
+  } = useStudy();
+
   const [currentQuestion, setCurrentQuestion] = useState(0);
-  const [loading, setLoading] = useState(true);
   const [score, setScore] = useState(0);
+  const [answered, setAnswered] = useState(false);
+  const [selectedAnswer, setSelectedAnswer] = useState(null);
+  const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    const loadQuiz = async () => {
-      try {
-        const data = await generateQuiz(studyData.topic);
-
-        setStudyData((prev) => ({
-          ...prev,
-          quiz: data.quiz,
-        }));
-      } catch (error) {
-        console.error(error);
-        alert("Failed to load quiz");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (!studyData.topic) return;
-
-    if (studyData.quiz.length === 0) {
-      loadQuiz();
-    } else {
-      setLoading(false);
-    }
-  }, []);
-
-  if (!studyData.topic) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
-  if (loading) {
+  if (!studyData || !studyData.topic) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center text-white text-2xl">
-        Loading Quiz...
-      </div>
+      <Navigate
+        to="/dashboard"
+        replace
+      />
     );
   }
 
-  const question = studyData.quiz[currentQuestion];
+  if (
+    !studyData.quiz ||
+    studyData.quiz.length === 0
+  ) {
+    return (
+      <Navigate
+        to="/summary"
+        replace
+      />
+    );
+  }
 
-  const handleAnswer = async (selected) => {
-    let finalScore = score;
+  const quiz = studyData.quiz;
 
-    if (selected === question.correctAnswer) {
-      finalScore = score + 1;
-      setScore(finalScore);
+  const question = quiz[currentQuestion];
+
+  const options = question.options || [];
+
+  const rawCorrectAnswer =
+    question.answer ??
+    question.correctAnswer;
+
+  const getCorrectAnswer = () => {
+    if (
+      rawCorrectAnswer === null ||
+      rawCorrectAnswer === undefined
+    ) {
+      return null;
     }
 
-    if (currentQuestion === studyData.quiz.length - 1) {
-      const percentage = Math.round(
-        (finalScore / studyData.quiz.length) * 100
+    const answer = String(
+      rawCorrectAnswer
+    ).trim();
+
+    const upperAnswer =
+      answer.toUpperCase();
+
+    const letters = [
+      "A",
+      "B",
+      "C",
+      "D",
+    ];
+
+    if (
+      letters.includes(upperAnswer)
+    ) {
+      const index =
+        letters.indexOf(
+          upperAnswer
+        );
+
+      return options[index] || answer;
+    }
+
+    if (
+      /^[0-3]$/.test(answer)
+    ) {
+      const index =
+        Number(answer);
+
+      return options[index] || answer;
+    }
+
+    if (
+      /^\d+$/.test(answer)
+    ) {
+      const index =
+        Number(answer);
+
+      if (
+        index >= 0 &&
+        index < options.length
+      ) {
+        return options[index];
+      }
+    }
+
+    const matchedOption =
+      options.find(
+        (option) =>
+          String(option)
+            .trim()
+            .toLowerCase() ===
+          answer.toLowerCase()
       );
 
-      try {
-        // Save study session to MongoDB
-        await saveStudySession({
-          topic: studyData.topic,
-          difficulty: studyData.difficulty,
-          score: finalScore,
-          totalQuestions: studyData.quiz.length,
-          percentage,
-        });
+    if (matchedOption) {
+      return matchedOption;
+    }
 
-        // Navigate to Results page
-        navigate("/results", {
-          state: {
-            score: finalScore,
-            total: studyData.quiz.length,
-          },
-        });
-      } catch (error) {
-        console.error(error);
-        alert("Failed to save study session.");
+    return answer;
+  };
+
+  const correctAnswer =
+    getCorrectAnswer();
+
+  const progress =
+    ((currentQuestion + 1) /
+      quiz.length) *
+    100;
+
+  const handleAnswer = (answer) => {
+    if (answered) {
+      return;
+    }
+
+    setSelectedAnswer(answer);
+    setAnswered(true);
+  };
+
+  const handleNext = async () => {
+    if (!selectedAnswer) {
+      return;
+    }
+
+    const isCorrect =
+      String(selectedAnswer)
+        .trim()
+        .toLowerCase() ===
+      String(correctAnswer)
+        .trim()
+        .toLowerCase();
+
+    const newScore =
+      score + (isCorrect ? 1 : 0);
+
+    setScore(newScore);
+
+    if (
+      currentQuestion <
+      quiz.length - 1
+    ) {
+      setCurrentQuestion(
+        (prev) => prev + 1
+      );
+
+      setSelectedAnswer(null);
+      setAnswered(false);
+
+      return;
+    }
+
+    const percentage =
+      Math.round(
+        (newScore / quiz.length) *
+          100
+      );
+
+    console.log(
+      "========== QUIZ RESULT =========="
+    );
+
+    console.log(
+      "Score:",
+      newScore
+    );
+
+    console.log(
+      "Total:",
+      quiz.length
+    );
+
+    console.log(
+      "Percentage:",
+      percentage
+    );
+
+    try {
+      setSaving(true);
+
+      if (studyData.sessionId) {
+        const response =
+          await updateQuizResult(
+            studyData.sessionId,
+            {
+              score: newScore,
+              totalQuestions:
+                quiz.length,
+              percentage,
+            }
+          );
+
+        console.log(
+          "QUIZ RESULT UPDATED:",
+          response
+        );
+      } else {
+        const response =
+          await saveStudySession({
+            topic:
+              studyData.topic,
+
+            pdfName:
+              studyData.pdfName ||
+              "Study Session",
+
+            summary:
+              studyData.summary || [],
+
+            keyConcepts:
+              studyData.keyConcepts ||
+              [],
+
+            importantQuestions:
+              studyData.importantQuestions ||
+              [],
+
+            twoMarkQuestions:
+              studyData.twoMarkQuestions ||
+              [],
+
+            fiveMarkQuestions:
+              studyData.fiveMarkQuestions ||
+              [],
+
+            flashcards:
+              studyData.flashcards ||
+              [],
+
+            quiz:
+              studyData.quiz || [],
+
+            score:
+              newScore,
+
+            totalQuestions:
+              quiz.length,
+
+            percentage,
+          });
+
+        console.log(
+          "NEW SESSION CREATED:",
+          response
+        );
+
+        if (response.session) {
+          setStudyData({
+            ...studyData,
+
+            sessionId:
+              response.session._id,
+          });
+        }
       }
-    } else {
-      setCurrentQuestion((prev) => prev + 1);
+
+      navigate(
+        "/results",
+        {
+          state: {
+            score: newScore,
+            total: quiz.length,
+            percentage,
+          },
+        }
+      );
+    } catch (error) {
+      console.error(
+        "SAVE RESULT ERROR:",
+        error
+      );
+    } finally {
+      setSaving(false);
     }
   };
 
-  return (
-    <div className="min-h-screen bg-slate-950 text-white p-8">
-
-      <h1 className="text-4xl font-bold mb-2">
-        {studyData.topic} Quiz
-      </h1>
-
-      <p className="text-gray-400 mb-8">
-        Question {currentQuestion + 1} of {studyData.quiz.length}
-      </p>
-
-      <QuizCard
-        question={question}
-        onAnswer={handleAnswer}
+  if (saving) {
+    return (
+      <Loader
+        text="Saving Result..."
       />
+    );
+  }
 
-      <div className="mt-8">
-        <Button
-          type="button"
-          onClick={() => navigate("/dashboard")}
-        >
-          Cancel Quiz
-        </Button>
+  return (
+    <Layout>
+      <div className="max-w-5xl mx-auto">
+
+        <div className="flex items-center gap-3 mb-6">
+
+          <FaQuestionCircle
+            className="
+              text-cyan-400
+              text-3xl
+            "
+          />
+
+          <h1 className="
+            text-4xl
+            font-bold
+            text-white
+          ">
+            {studyData.topic} Quiz
+          </h1>
+
+        </div>
+
+        <div className="
+          h-3
+          bg-slate-800
+          rounded-full
+          mb-8
+        ">
+
+          <div
+            className="
+              h-full
+              bg-cyan-400
+              rounded-full
+            "
+            style={{
+              width: `${progress}%`,
+            }}
+          />
+
+        </div>
+
+        <div className="
+          flex
+          justify-between
+          text-gray-300
+          mb-8
+        ">
+
+          <span>
+            Question{" "}
+            {currentQuestion + 1}
+            {" "}of{" "}
+            {quiz.length}
+          </span>
+
+          <span className="
+            flex
+            items-center
+            gap-2
+          ">
+
+            <FaCheckCircle
+              className="
+                text-green-400
+              "
+            />
+
+            Score: {score}
+
+          </span>
+
+        </div>
+
+        <QuizCard
+          question={
+            question.question
+          }
+
+          options={options}
+
+          correctAnswer={
+            correctAnswer
+          }
+
+          selectedAnswer={
+            selectedAnswer
+          }
+
+          answered={
+            answered
+          }
+
+          onSelect={
+            handleAnswer
+          }
+        />
+
+        {answered && (
+          <button
+            onClick={handleNext}
+            className="
+              mt-6
+              bg-cyan-500
+              hover:bg-cyan-600
+              text-white
+              px-6
+              py-3
+              rounded-xl
+              font-semibolds
+            "
+          >
+            {
+              currentQuestion ===
+              quiz.length - 1
+                ? "Finish Quiz"
+                : "Next Question"
+            }
+          </button>
+        )}
+
       </div>
-
-    </div>
+    </Layout>
   );
 }
 

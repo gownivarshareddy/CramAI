@@ -1,18 +1,16 @@
 const express = require("express");
+
 const router = express.Router();
+
+const {
+  generateStudyContent,
+  askTutor,
+} = require("../controllers/aiController");
 
 const { protect } = require("../middleware/authMiddleware");
 
-const {
-  summary,
-  flashcards,
-  quiz,
-} = require("../controllers/aiController");
+router.post("/study-content", protect, generateStudyContent);
 
-router.post("/summary", protect, summary);
-
-router.post("/flashcards", protect, flashcards);
-
-router.post("/quiz", protect, quiz);
+router.post("/tutor", protect, askTutor);
 
 module.exports = router;

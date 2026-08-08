@@ -1,9 +1,9 @@
+
 import {
   FaBrain,
   FaBookOpen,
   FaRobot,
   FaBolt,
-  FaClock,
   FaFilePdf,
 } from "react-icons/fa";
 
@@ -12,36 +12,31 @@ export const features = [
     icon: FaBrain,
     title: "AI Summary",
     description:
-      "Generate concise 5-minute summaries from topics or notes.",
+      "Generate concise revision summaries from your topics or uploaded notes.",
   },
   {
     icon: FaBookOpen,
     title: "Flashcards",
     description:
-      "Practice with AI-generated interactive flashcards.",
+      "Practice important concepts with AI-generated interactive flashcards.",
   },
   {
     icon: FaBolt,
     title: "Mock Quiz",
     description:
-      "Take timed quizzes with instant explanations.",
+      "Test your preparation with AI-generated quizzes and instant results.",
   },
   {
     icon: FaRobot,
-    title: "AI Chat",
+    title: "AI Tutor",
     description:
-      "Ask doubts and receive AI-powered explanations.",
+      "Ask questions and get AI-powered explanations for difficult concepts.",
   },
   {
     icon: FaFilePdf,
     title: "PDF Upload",
     description:
-      "Upload lecture notes and generate study material.",
-  },
-  {
-    icon: FaClock,
-    title: "Exam Countdown",
-    description:
-      "Track the time left until your exam and stay focused.",
+      "Upload your exam notes and automatically generate study material.",
   },
 ];
+

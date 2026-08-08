@@ -1,11 +1,20 @@
 const {
-  generateSummary,
-  generateFlashcards,
-  generateQuiz,
+  generateStudyContent,
+  askTutor,
 } = require("../services/geminiService");
-const summary = async (req, res) => {
+
+// ======================================
+// Generate Study Content
+// ======================================
+
+const generateStudyContentController = async (req, res) => {
   try {
-    const { topic } = req.body;
+    const {
+      topic,
+      difficulty,
+      questions,
+      flashcardsCount,
+    } = req.body;
 
     if (!topic) {
       return res.status(400).json({
@@ -14,73 +23,67 @@ const summary = async (req, res) => {
       });
     }
 
-    const result = await generateSummary(topic);
+    const result = await generateStudyContent(
+      topic,
+      difficulty || "Easy",
+      questions || 10,
+      flashcardsCount || 10
+    );
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
-      summary: result,
-    });
+      topic,
+      difficulty: difficulty || "Easy",
+      questions: questions || 10,
+      flashcardsCount: flashcardsCount || 10,
 
+      summary: result.summary || [],
+      keyConcepts: result.keyConcepts || [],
+      flashcards: result.flashcards || [],
+      quiz: result.quiz || [],
+    });
   } catch (error) {
-    res.status(500).json({
+    console.error("Generate Study Content Error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: error.message,
+      message: error.message || "Failed to generate study content",
     });
   }
 };
-const flashcards = async (req, res) => {
-  try {
-    const { topic } = req.body;
 
-    if (!topic) {
+// ======================================
+// AI Tutor
+// ======================================
+
+const askTutorController = async (req, res) => {
+  try {
+    const { topic, question } = req.body;
+
+    if (!topic || !question) {
       return res.status(400).json({
         success: false,
-        message: "Topic is required",
+        message: "Topic and question are required",
       });
     }
 
-    const result = await generateFlashcards(topic);
+    const answer = await askTutor(topic, question);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
-      flashcards: result,
+      answer,
     });
-
   } catch (error) {
-    res.status(500).json({
+    console.error("AI Tutor Error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: error.message,
-    });
-  }
-};
-const quiz = async (req, res) => {
-  try {
-    const { topic } = req.body;
-
-    if (!topic) {
-      return res.status(400).json({
-        success: false,
-        message: "Topic is required",
-      });
-    }
-
-    const result = await generateQuiz(topic);
-
-    res.status(200).json({
-      success: true,
-      quiz: result,
-    });
-
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
+      message: error.message || "Failed to get AI response",
     });
   }
 };
 
 module.exports = {
-  summary,
-  flashcards,
-  quiz,
+  generateStudyContent: generateStudyContentController,
+  askTutor: askTutorController,
 };
